@@ -3,7 +3,7 @@ import { FEEDS_PER_DIVE } from './collection';
 import { DEFAULT_DIVE_LENGTH, cleanDiveLength } from './rounds';
 import { DEFAULT_AGE, cleanAge, cleanSkills, migrateOldLevel, presetSkills, type AgeSetting, type Skills } from './skills';
 import { adoptLegacySettings } from './settings';
-import { wrap, unwrap, isEnvelope, type Migrations } from './platform/envelope';
+import { wrap, unwrap, isEnvelope, type Envelope, type Migrations } from './platform/envelope';
 
 export const MAX_NAME = 12;
 
@@ -297,4 +297,81 @@ export function copyToFreeSlot(): number | null {
     }
   }
   return null;
+}
+
+// ---- Moving saves between devices (and across the move to a new address) ----
+// A save file holds each slot's stored envelope. Device settings are not in it: a voice that
+// exists on one tablet may not exist on another. Importing never overwrites anything.
+
+export interface SaveFile {
+  app: 'pearl-divers';
+  format: 1;
+  exportedAt: string;
+  slots: (Envelope<unknown> | null)[];
+}
+
+export type ImportResult = { ok: true; loaded: number; skipped: number } | { ok: false; reason: 'not-a-save-file' };
+
+/** Every slot as JSON text (null for an empty slot). The active game is saved first. */
+export function exportSaves(): string {
+  save();
+  const slots = Array.from({ length: SLOT_COUNT }, (_, i): Envelope<unknown> | null => {
+    try {
+      const raw = localStorage.getItem(slotKey(i));
+      if (!raw) return null;
+      const parsed: unknown = JSON.parse(raw);
+      return isEnvelope(parsed) ? parsed : wrap(1, parsed); // a slot still in the pre-envelope format
+    } catch {
+      return null;
+    }
+  });
+  const file: SaveFile = { app: 'pearl-divers', format: 1, exportedAt: new Date().toISOString(), slots };
+  return JSON.stringify(file);
+}
+
+function parseSaveFile(text: string): SaveFile | null {
+  try {
+    const f = JSON.parse(text) as Partial<SaveFile> | null;
+    if (!f || typeof f !== 'object' || f.app !== 'pearl-divers' || f.format !== 1) return null;
+    return Array.isArray(f.slots) && f.slots.length <= SLOT_COUNT ? (f as SaveFile) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Anything stored in a slot, even unreadable text, counts as taken: import never replaces it. */
+const slotTaken = (i: number): boolean => {
+  try {
+    return localStorage.getItem(slotKey(i)) !== null;
+  } catch {
+    return true;
+  }
+};
+
+/**
+ * Put each saved game from a save file into its own slot if that is empty, else the first empty
+ * slot; games that do not fit, or that this build cannot read, are skipped. The caller should
+ * reload the page after a successful import so the game re-reads storage.
+ */
+export function importSaves(text: string): ImportResult {
+  const file = parseSaveFile(text);
+  if (!file) return { ok: false, reason: 'not-a-save-file' };
+  let loaded = 0;
+  let skipped = 0;
+  file.slots.forEach((entry, i) => {
+    if (entry === null) return;
+    const data = isEnvelope(entry) ? decode(entry) : null; // anything else would be read as an old bare save
+    const target = [i, ...Array.from({ length: SLOT_COUNT }, (_, k) => k)].find((k) => !slotTaken(k));
+    if (data === null || target === undefined) {
+      skipped++;
+      return;
+    }
+    try {
+      localStorage.setItem(slotKey(target), encode(data));
+      loaded++;
+    } catch {
+      skipped++;
+    }
+  });
+  return { ok: true, loaded, skipped };
 }

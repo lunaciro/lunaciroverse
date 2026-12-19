@@ -3,7 +3,7 @@
 // gate; erasing a save needs a second, fresh problem.
 import type Phaser from 'phaser';
 import { audio } from './audio';
-import { SLOT_COUNT, copyToFreeSlot, getActiveSlot, renameSlot, resetGame, slotSummaries, state, switchSlot, update } from './save';
+import { SLOT_COUNT, copyToFreeSlot, exportSaves, getActiveSlot, importSaves, renameSlot, resetGame, slotSummaries, state, switchSlot, update } from './save';
 import { settings, saveSettings } from './settings';
 import { openNameEntry } from './keyboard';
 import { DIVE_LENGTHS } from './rounds';
@@ -170,7 +170,13 @@ function openSaves(scene: Phaser.Scene, onSwitch: () => void, onBack: () => void
     onBack();
   });
 
-  button(W / 2, 207, 200, 22, 'START OVER', 0xb02a2a, 0xe86a6a, 0x701818).on('pointerup', () => {
+  button(W / 2 + 85, 207, 84, 22, 'BACKUP', 0x2b6cb0, 0x63a4e8, 0x174a82).on('pointerup', () => {
+    audio.tap();
+    close();
+    openBackup(scene, () => openSaves(scene, onSwitch, onBack));
+  });
+
+  button(W / 2 - 70, 207, 130, 22, 'START OVER', 0xb02a2a, 0xe86a6a, 0x701818).on('pointerup', () => {
     audio.tap();
     close();
     openMathGate(scene, {
@@ -185,4 +191,66 @@ function openSaves(scene: Phaser.Scene, onSwitch: () => void, onBack: () => void
       onCancel: () => openSaves(scene, onSwitch, onBack),
     });
   });
+}
+
+/** Download every save to a file, or load one back. Loading never replaces a game already in a slot. */
+function openBackup(scene: Phaser.Scene, onBack: () => void): void {
+  const { keep, close, button } = overlay(scene);
+  const dim = keep(scene.add.rectangle(W / 2, 120, W, 240, 0x07182c, 0.94).setDepth(200));
+  dim.setInteractive();
+  keep(panel(scene, 290, 204, 0x1b3a6a, 0x3a64a0, 0x10264a).setPosition(W / 2, 120).setDepth(201));
+  keep(pixelText(scene, 'BACKUP', W / 2, 30, 3, 0xffe14a)).setDepth(202);
+  keep(pixelText(scene, 'SAVE ALL GAMES TO A FILE,', W / 2, 62, 1, 0xbfe0ff, null)).setDepth(202);
+  keep(pixelText(scene, 'OR LOAD THEM BACK FROM ONE.', W / 2, 74, 1, 0xbfe0ff, null)).setDepth(202);
+  keep(pixelText(scene, 'LOADING NEVER REPLACES A GAME', W / 2, 92, 1, 0x8fb4ff, null)).setDepth(202);
+  keep(pixelText(scene, 'THAT IS ALREADY IN A SLOT.', W / 2, 104, 1, 0x8fb4ff, null)).setDepth(202);
+
+  let status: Phaser.GameObjects.Container | null = null;
+  const say = (msg: string): void => {
+    status?.destroy();
+    status = keep(pixelText(scene, msg, W / 2, 132, 2, 0xffe14a)).setDepth(202);
+  };
+
+  button(W / 2, 162, 200, 22, 'SAVE TO FILE', 0x6a3fb0, 0xa57be8, 0x44287a).on('pointerup', () => {
+    audio.tap();
+    downloadSaves();
+    say('FILE SAVED');
+  });
+  button(W / 2, 188, 200, 22, 'LOAD FROM FILE', 0x2b6cb0, 0x63a4e8, 0x174a82).on('pointerup', () => {
+    audio.tap();
+    pickSaveFile((text) => {
+      const r = importSaves(text);
+      if (!r.ok) return say('NOT A SAVE FILE');
+      // restart at once so the game re-reads storage; a pause would let an autosave race the import
+      if (r.loaded > 0) return location.reload();
+      say(r.skipped > 0 ? 'NO ROOM OR TOO NEW' : 'NOTHING TO LOAD');
+    });
+  });
+  button(W / 2, 214, 200, 18, 'BACK', 0x2b9a5a, 0x5fd18d, 0x186a3a).on('pointerup', () => {
+    audio.tap();
+    close();
+    onBack();
+  });
+}
+
+function downloadSaves(): void {
+  const url = URL.createObjectURL(new Blob([exportSaves()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pearl-divers-saves-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function pickSaveFile(onText: (text: string) => void): void {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (file) void file.text().then(onText);
+  };
+  input.click();
 }
