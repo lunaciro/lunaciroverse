@@ -183,3 +183,7 @@ behind the math gate (which stays unlocked for 30 seconds once solved): **puzzle
 level; see Puzzle skills), **dive length** (4, 6, 8 or 10 puzzles; a pearl for
 every two; default 6), Calm mode, the voice, and **Saves** (switch, rename, copy, start over). Puzzle settings and
 dive length are per save. The tank's bottom dock is DIVE, BOOK, SHOP, FEED, PEARLS.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Server components planned for later phases may be released under a separate AGPL licence.
