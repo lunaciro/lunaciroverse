@@ -1,0 +1,6 @@
+# Extend the default ruleset; add allowlist entries here for false positives
+# (test fixtures, example keys), e.g.:
+#   [allowlist]
+#   paths = ['''tests/fixtures/.*''']
+[extend]
+useDefault = true
