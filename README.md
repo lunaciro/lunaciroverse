@@ -4,6 +4,10 @@ A retro, 90s-style math / letters / patterns game for toddlers, inspired by the
 feel of 1990s edutainment (dive, earn, decorate a fish tank). All art, sound and
 characters are original and generated in code: **no image or audio assets**.
 
+## Repo layout
+
+This is a pnpm workspace. Pearl Divers lives in `apps/pearl-divers`; shared code will move into `packages/` only when a second game needs it. Paths such as `src/save.ts` in this README are relative to `apps/pearl-divers/`. Commands below run from the repo root.
+
 ## Run
 
 ```bash
@@ -11,7 +15,7 @@ pnpm install
 pnpm dev        # http://localhost:5173
 pnpm test       # round-generation, skills and save unit tests
 pnpm lint       # ESLint (also runs on staged files in the pre-commit hook, and in CI)
-pnpm build      # production build -> dist/ (deploy to Vercel as a static site)
+pnpm build      # production build -> apps/pearl-divers/dist/ (deploy to Vercel as a static site)
 pnpm single     # one self-contained dist/index.html (easy to share/preview)
 ```
 

@@ -16,7 +16,8 @@ Solo project (Christina). Optimize for getting code out, not for process.
 ## Checks before committing
 - ESLint is configured in `eslint.config.js` (typescript-eslint, type-aware). `typescript` is aliased to `@typescript/typescript6` so typescript-eslint works; `tsc` still comes from `@typescript/native` (TS 7). Don't bump `typescript` back to 7 until typescript-eslint supports it.
 - `complexity` (max 25) and `max-depth` (max 4) are errors. Known violations have `eslint-disable-next-line ... -- TODO: known debt`; grep for that to find refactor targets, and don't add new ones.
-- `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm test` should pass. A Husky pre-commit hook lints staged files; CI (`.github/workflows/ci.yml`) runs all three on every push. Fix failures rather than skipping tests.
+- This is a pnpm workspace: games live in `apps/`, shared code in `packages/`. Extract into `packages/` only when a second game needs it. Root commands (`pnpm dev`, `pnpm build`, `pnpm single`) run the Pearl Divers app.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` should pass. A Husky pre-commit hook lints staged files; CI (`.github/workflows/ci.yml`) runs all three on every push. Fix failures rather than skipping tests.
 - Look at UI changes in the browser (`pnpm build`, `pnpm preview`) when feasible.
 
 ## Deploying

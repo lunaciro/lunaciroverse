@@ -3,10 +3,10 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', '_to_delete', 'public'] },
+  { ignores: ['**/dist', '**/node_modules', '_to_delete', '**/public'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.ts'],
+    files: ['{apps,packages}/*/src/**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {
       globals: globals.browser,
@@ -25,7 +25,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.ts', '*.config.ts', '*.config.js'],
+    files: ['**/tests/**/*.ts', '**/*.config.ts', '**/*.config.js'],
     extends: [tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },

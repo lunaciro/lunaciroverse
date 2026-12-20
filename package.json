@@ -1,18 +1,16 @@
 {
-  "name": "pearl-divers",
-  "version": "0.1.0",
-  "description": "A retro 90s-style math, letters and patterns game for toddlers",
+  "name": "lunaciroverse",
+  "private": true,
+  "type": "module",
+  "description": "Lunaciroverse: small, privacy-respecting games and the shared code behind them",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "single": "tsc --noEmit && SINGLE=1 vite build",
-    "test": "vitest run",
+    "dev": "pnpm --filter pearl-divers dev",
+    "build": "pnpm --filter pearl-divers build",
+    "single": "pnpm --filter pearl-divers single",
     "lint": "eslint . --max-warnings 0",
-    "preview": "vite preview",
+    "typecheck": "pnpm --filter pearl-divers exec tsc --noEmit",
+    "test": "pnpm -r test",
     "prepare": "husky"
-  },
-  "dependencies": {
-    "phaser": "^3.90.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -22,15 +20,10 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.0",
-    "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^5.1.2"
+    "typescript-eslint": "^8.76.0"
   },
-  "private": true,
-  "type": "module",
   "packageManager": "pnpm@12.29.0",
   "lint-staged": {
-    "*.{ts,js}": "eslint --max-warnings 0"
+    "*.{ts,js}": "eslint --max-warnings 0 --no-warn-ignored"
   }
 }
