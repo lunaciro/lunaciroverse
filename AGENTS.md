@@ -21,8 +21,7 @@ Solo project (Christina). Optimize for getting code out, not for process.
 - Look at UI changes in the browser (`pnpm build`, `pnpm preview`) when feasible.
 
 ## Deploying
-- Pushing to `main` runs `.github/workflows/pages.yml`, which tests, builds (`pnpm single`) and deploys `dist/` to GitHub Pages. Nothing build-related is committed.
-- Requires Settings > Pages > Build and deployment > Source: "GitHub Actions".
+- Nothing deploys from this repo yet. The plan is one Vercel project per app, deployed from GitHub Actions on pushes to `main` (see `docs/superpowers/plans/`). Nothing build-related is committed.
 
 ## Project notes
 - Phaser 3 + TypeScript + Vite; all art is procedural pixel art (no image assets).
