@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unwrap, wrap } from '../src/platform/envelope';
+import { unwrap, wrap } from '../src/envelope';
 
 const migrations = {
   1: (d: unknown) => ({ ...(d as object), two: true }),

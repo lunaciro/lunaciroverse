@@ -8,7 +8,7 @@
     "build": "pnpm --filter pearl-divers build",
     "single": "pnpm --filter pearl-divers single",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "pnpm --filter pearl-divers exec tsc --noEmit",
+    "typecheck": "pnpm --filter pearl-divers exec tsc --noEmit && pnpm --filter @lunaciroverse/platform exec tsc --noEmit",
     "test": "pnpm -r test",
     "prepare": "husky"
   },

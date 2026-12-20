@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lunaciroverse/platform": "workspace:*",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

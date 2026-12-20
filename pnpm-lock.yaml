@@ -212,6 +212,9 @@ importers:
 
   apps/pearl-divers:
     dependencies:
+      '@lunaciroverse/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       phaser:
         specifier: ^3.90.0
         version: 3.90.0
@@ -225,6 +228,12 @@ importers:
       vite-plugin-singlefile:
         specifier: ^2.3.4
         version: 2.3.4(vite@8.4.0(yaml@2.9.1))
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.0(yaml@2.9.1))
+
+  packages/platform:
+    devDependencies:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(vite@8.4.0(yaml@2.9.1))

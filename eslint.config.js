@@ -25,6 +25,23 @@ export default tseslint.config(
     },
   },
   {
+    // The platform package is shared by every game: it must not depend on a renderer or on any one app.
+    files: ['packages/platform/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['phaser', 'phaser/*', '**/apps/**'],
+              message: 'The platform package must stay renderer-agnostic and independent of any app.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/tests/**/*.ts', '**/*.config.ts', '**/*.config.js'],
     extends: [tseslint.configs.recommended],
     languageOptions: { globals: globals.node },

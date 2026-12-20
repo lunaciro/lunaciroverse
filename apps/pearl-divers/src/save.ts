@@ -3,7 +3,7 @@ import { FEEDS_PER_DIVE } from './collection';
 import { DEFAULT_DIVE_LENGTH, cleanDiveLength } from './rounds';
 import { DEFAULT_AGE, cleanAge, cleanSkills, migrateOldLevel, presetSkills, type AgeSetting, type Skills } from './skills';
 import { adoptLegacySettings } from './settings';
-import { wrap, unwrap, isEnvelope, type Envelope, type Migrations } from './platform/envelope';
+import { wrap, unwrap, isEnvelope, type Envelope, type Migrations } from '@lunaciroverse/platform';
 
 export const MAX_NAME = 12;
 
@@ -30,7 +30,7 @@ export interface SaveData {
 // Four save slots. Slot 1 keeps the original key, so a game saved before slots
 // existed is simply slot 1. Voice, sound and calm mode are device settings (see settings.ts).
 //
-// Each slot is stored as a versioned envelope { v, data } (see platform/envelope.ts).
+// Each slot is stored as a versioned envelope { v, data } (see packages/platform/src/envelope.ts).
 // Bump SAVE_VERSION and add a step to MIGRATIONS whenever the shape of SaveData needs a real
 // transform; normalize() below only heals values and fills in missing fields.
 export const SAVE_VERSION = 2;
