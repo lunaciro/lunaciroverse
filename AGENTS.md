@@ -21,7 +21,8 @@ Solo project (Christina). Optimize for getting code out, not for process.
 - Look at UI changes in the browser (`pnpm build`, `pnpm preview`) when feasible.
 
 ## Deploying
-- Nothing deploys from this repo yet. The plan is one Vercel project per app, deployed from GitHub Actions on pushes to `main` (see `docs/superpowers/plans/`). Nothing build-related is committed.
+- Pushing to `main` runs `.github/workflows/deploy.yml`, which lints, tests, builds (`pnpm single`), packages the output with `scripts/vercel/prepare-output.sh` and deploys it to Vercel with `vercel deploy --prebuilt`. It never runs on pull requests.
+- One Vercel project per app, one subdomain per game. DNS is at Namecheap; setup steps and secrets are in `scripts/vercel/README.md`. Nothing build-related is committed, and no token or ID belongs in the repo (they live in GitHub Actions secrets).
 
 ## Project notes
 - Phaser 3 + TypeScript + Vite; all art is procedural pixel art (no image assets).
