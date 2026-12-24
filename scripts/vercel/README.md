@@ -17,18 +17,20 @@ been run against a real account yet, so treat the first run as the test.
    `pearl-divers.lunaciroverse.com`. It is safe to re-run.
 3. **DNS at Namecheap.** The domain's DNS lives at Namecheap, so Vercel cannot create the record for
    you. In Namecheap: Domain List, Manage, **Advanced DNS**, **Add New Record**:
-   - Type `CNAME Record`, Host `pearl-divers`, Value: exactly what the script's
-     `domains inspect` output asks for (Vercel gives a project-specific target; do not assume
-     `cname.vercel-dns.com`), TTL Automatic.
+   - Type `CNAME Record`, Host `pearl-divers`, Value: the target the script's
+     `domains verify` output asks for. Vercel gives each project its own target (like
+     `<hash>.vercel-dns-017.com`); do not assume `cname.vercel-dns.com`. If the output does not
+     show it, look under the dashboard's Project, Settings, Domains. TTL Automatic.
    - Delete any other record already using the host `pearl-divers`.
    - Then run `pnpm dlx vercel@69.6.0 domains verify pearl-divers.lunaciroverse.com`.
      DNS can take a few minutes. Vercel issues the HTTPS certificate once it verifies.
    Each new game needs one more CNAME with its own host name.
-4. **Secrets.** Create a token and store the three values as GitHub Actions secrets. The token is
-   shown once; never commit it or paste it into chat or an issue.
+4. **Secrets.** `vercel login` sessions cannot create tokens, so make a classic token once in the
+   dashboard: Account, Settings, Tokens (https://vercel.com/account/tokens), scoped to the account or
+   team that owns the project. It is shown once; never commit it or paste it into chat or an issue.
+   Then, from the repo root (the IDs come from `.vercel/project.json`, which the setup script wrote):
    ```
-   pnpm dlx vercel@69.6.0 tokens create lunaciroverse-deploy
-   gh secret set VERCEL_TOKEN --repo lunaciro/lunaciroverse          # paste the token
+   gh secret set VERCEL_TOKEN --repo lunaciro/lunaciroverse          # paste the token at the prompt
    gh secret set VERCEL_ORG_ID --repo lunaciro/lunaciroverse --body "$(jq -r .orgId .vercel/project.json)"
    gh secret set VERCEL_PROJECT_ID --repo lunaciro/lunaciroverse --body "$(jq -r .projectId .vercel/project.json)"
    ```
