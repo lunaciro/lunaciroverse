@@ -126,7 +126,7 @@ starting the Dive scene.
 
 ## Deploying
 
-Each game deploys as its own static site on its own subdomain (Pearl Divers: `pearl-divers.lunaciroverse.com`), so saves, service workers and installs stay isolated per game. Hosting is set up in the next steps of the migration plan (`docs/superpowers/plans/`); until then nothing deploys from this repo. The build output is one self-contained `dist/index.html` plus the install files (manifest, icons, `sw.js`), which make the game installable on Android (Chrome menu → Install app) and playable offline. Bump `CACHE` in `public/sw.js` if you ever need to force-refresh the offline cache.
+Each game deploys as its own static site on its own subdomain (Pearl Divers: `pearl-divers.lunaciroverse.com`), so saves, service workers and installs stay isolated per game. Pushing to `main` builds the game in GitHub Actions and publishes it to Vercel; the one-time setup is in `scripts/vercel/README.md`. The build output is one self-contained `dist/index.html` plus the install files (manifest, icons, `sw.js`), which make the game installable on Android (Chrome menu → Install app) and playable offline. Bump `CACHE` in `public/sw.js` if you ever need to force-refresh the offline cache.
 
 ## Screen shape
 
